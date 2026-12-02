@@ -84,6 +84,7 @@ button.p{background:var(--accent);border-color:var(--accent);color:#fff;font-wei
       <label for="src">Kịch bản (có thể chỉnh sửa)</label>
       <textarea id="src" spellcheck="false"></textarea>
       <p class="note">Mỗi dòng là một câu. Dùng <b>Tên: lời thoại</b> cho nhân vật, và <b>[ghi chú]</b> hoặc <b>(ghi chú)</b> cho hướng dẫn (không đọc).</p>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="usecolon" checked> Dùng dấu : để tách tên nhân vật (tắt thì đọc cả dòng, kể cả phần trước dấu :)</label>
     </div>
     <div class="card">
       <div class="bar">
@@ -123,8 +124,7 @@ let lines=[],cur=-1,playing=false,mode='tts',token=0,raf=null,voices=[];
 function parse(){
   lines=$('src').value.split('\n').map(s=>s.trim()).filter(Boolean).map(r=>{
     if(/^[\[\(].*[\]\)]$/.test(r))return{type:'dir',text:r};
-    const m=r.match(/^([^:：\[\(]{1,30})[:：]\s*(.+)$/);
-    return m?{type:'say',who:m[1],text:m[2]}:{type:'say',who:'',text:r};
+    const m=$('usecolon').checked?r.match(/^([^:：\[\(]{1,30})[:：]\s*(.+)$/):null;    return m?{type:'say',who:m[1],text:m[2]}:{type:'say',who:'',text:r};
   });
 }
 function render(){
@@ -354,6 +354,7 @@ let tm;$('src').addEventListener('input',()=>{
   stop();parse();render();buildSpk();
   clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem('script_v1',$('src').value)}catch(e){}},400);
 });
+$('usecolon').addEventListener('change',()=>{$('src').dispatchEvent(new Event('input'))});
 function loadVoices(){
   const sc=v=>(/^vi/i.test(v.lang)?10:0)+(/natural|online|neural/i.test(v.name)?5:0)+(/google/i.test(v.name)?2:0);
   voices=speechSynthesis.getVoices().slice().sort((a,b)=>sc(b)-sc(a));
